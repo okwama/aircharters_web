@@ -1,6 +1,6 @@
 # AirLogix — API Reference
 
-**Base URL:** `https://impulsepromotions.co.ke/api/airlogix`
+**Base URL:** `http://157.245.142.58:5008/apilogix`
 **Version prefix** (optional): `/v1/` — stripped server-side
 **Auth:** `Authorization: Bearer <jwt_token>`
 **Content-Type:** `application/json`

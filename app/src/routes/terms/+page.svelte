@@ -4,7 +4,7 @@
   const sections = [
     {
       title: "1. Company and Scope",
-      body: `${appConfig.name} is based in Kinshasa, Democratic Republic of the Congo (DRC), and provides passenger and related travel services within the DRC and neighboring regions. These terms apply to website use, booking, payment, and post-booking service interactions.`,
+      body: `${appConfig.name} is based in Nairobi, Kenya, and provides passenger, private charter, helicopter sightseeing, yacht charters, and related travel services globally. These terms apply to website use, booking, payment, and post-booking service interactions.`,
     },
     {
       title: "2. Booking Eligibility and Account Responsibility",
@@ -44,7 +44,7 @@
     },
     {
       title: "11. Governing Law and Jurisdiction",
-      body: "These terms are governed by the laws of the Democratic Republic of the Congo unless mandatory local law in a customer jurisdiction applies. Disputes are subject to competent courts in Kinshasa, unless otherwise required by law.",
+      body: "These terms are governed by the laws of Kenya unless mandatory local law in a customer jurisdiction applies. Disputes are subject to competent courts in Nairobi, unless otherwise required by law.",
     },
     {
       title: "12. Changes to These Terms",
@@ -87,7 +87,7 @@
       {/each}
       <p class="text-text-muted text-[12px] pt-2">
         Last updated: April 2026. For legal clarification, contact
-        legal@royalair.cd.
+        legal@aircharters.aero.
       </p>
     </div>
   </section>

@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://impulsepromotions.co.ke/api/air';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://157.245.142.58:5008/api';
 const ENABLE_MOCKS = import.meta.env.VITE_ENABLE_MOCKS === 'true';
 import { appConfig } from '$lib/config/appConfig';
 

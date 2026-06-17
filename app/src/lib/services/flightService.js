@@ -1,6 +1,6 @@
 import { appConfig } from '$lib/config/appConfig';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://impulsepromotions.co.ke/api/air';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://157.245.142.58:5008/api';
 const ENABLE_MOCKS = import.meta.env.VITE_ENABLE_MOCKS === 'true';
 
 /** @type {Array<Object>} */
@@ -99,7 +99,7 @@ export const flightService = {
       const result = await response.json();
       /** @param {any} f */
       const hasBookableFare = (f) => Number(f?.adult_fare ?? f?.base_fare ?? 0) > 0;
-      const flights = (result.status ? result.data : [])
+      const flights = (result.status || result.success ? result.data : [])
         .map(this.normalizeFlight)
         .filter(hasBookableFare);
       const suggestions = (result.suggestions || [])
@@ -132,7 +132,7 @@ export const flightService = {
     // Generate a few variations for the route
     // @ts-ignore
     const matching = MOCK_FLIGHTS_DATA.filter(f => f.origin_iata === query.from && f.destination_iata === query.to);
-    
+
     if (matching.length > 0) return matching;
 
     // Generically create 2 flights if no specific mock exists for route
@@ -192,11 +192,11 @@ export const flightService = {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
-      const response = await fetch(`${BASE_URL}/destinations`, { signal: controller.signal });
+      const response = await fetch(`${BASE_URL}/locations`, { signal: controller.signal });
       clearTimeout(timeoutId);
       if (!response.ok) throw new Error('Failed to fetch destinations');
       const result = await response.json();
-      const data = result.status ? result.data : [];
+      const data = result.status || result.success ? result.data : [];
       if (Array.isArray(data) && data.length > 0) writeCache(data);
       return data;
     } catch (error) {
@@ -215,8 +215,8 @@ export const flightService = {
       const response = await fetch(`${BASE_URL}/flights/${id}`);
       if (!response.ok) throw new Error('Failed to fetch flight details');
       const result = await response.json();
-      
-      if (result.status) return result.data;
+
+      if (result.status || result.success) return result.data;
 
       if (ENABLE_MOCKS) {
         // @ts-ignore

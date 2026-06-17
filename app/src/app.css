@@ -1,40 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-brand-navy: #0A2F9B; /* Primary - Royal Blue */
-  --color-brand-blue: #4858ab; /* retained as complementary blue */
-  --color-brand-mid: #303c9a;
-  --color-brand-sky: #96a5ff;
+  --color-brand-navy: #000000; /* Primary - Premium Black */
+  --color-brand-blue: #1A202C; /* Complementary Dark Slate */
+  --color-brand-mid: #2D3748;
+  --color-brand-sky: #718096;
 
-  --color-accent-amber: #FFC800; /* Secondary - Golden Yellow */
-  --color-accent-red: #F42A3A; /* Accent - Aviation Red */
+  --color-accent-amber: #F59E0B; /* Warm Amber */
+  --color-accent-red: #EF4444; /* Aviation Red */
+  --color-accent-teal: #10B981; /* Teal Accent */
+  --color-accent-purple: #8B5CF6; /* Purple Accent */
 
   --color-surface: #FAFBFE; /* Background - Cloud White */
-  --color-surface-low: #F3F5F9; /* Surface - Light Gray */
-  --color-surface-high: #eeeeea;
-  --color-surface-highest: #e2e3df;
+  --color-surface-low: #F8FAFC; /* Surface - Slate Gray */
+  --color-surface-high: #F1F5F9;
+  --color-surface-highest: #E2E8F0;
   --color-surface-lowest: #ffffff;
 
-  --color-border: #DCE2EE; /* Border - Soft Gray */
-  --color-text-body: #667085; /* Text secondary - Slate */
-  --color-text-heading: #101828; /* Text primary - Midnight */
-  --color-text-muted: #667085;
+  --color-border: #E2E8F0; /* Border - Soft slate */
+  --color-text-body: #4A5568; /* Text secondary - Slate */
+  --color-text-heading: #000000; /* Text primary - Black */
+  --color-text-muted: #718096;
 
-  --color-status-green-bg: #e8f3ea;
-  --color-status-green-text: #27543b;
-  --color-status-amber-bg: #f9eed8;
-  --color-status-amber-text: #7d5718;
-  --color-status-red-bg: #f8e5e1;
-  --color-status-red-text: #8e342d;
-  --color-status-blue-bg: #e3e7ff;
-  --color-status-blue-text: #2f3f92;
+  --color-status-green-bg: #E8F5E9;
+  --color-status-green-text: #2E7D32;
+  --color-status-amber-bg: #FFF8E1;
+  --color-status-amber-text: #F57F17;
+  --color-status-red-bg: #FFEBEE;
+  --color-status-red-text: #C62828;
+  --color-status-blue-bg: #E3F2FD;
+  --color-status-blue-text: #1565C0;
 
-  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-sans: 'Outfit', system-ui, sans-serif;
   --font-label: 'Inter', system-ui, sans-serif;
 
-  --radius-card: 18px;
-  --radius-btn: 10px;
+  --radius-card: 16px;
+  --radius-btn: 12px;
 }
 
 @layer base {
@@ -49,8 +51,8 @@
     font-size: 15px;
     line-height: 1.65;
     background-image:
-      radial-gradient(circle at top left, rgba(72, 88, 171, 0.07), transparent 28%),
-      radial-gradient(circle at bottom right, rgba(0, 11, 96, 0.05), transparent 24%),
+      radial-gradient(circle at top left, rgba(74, 85, 104, 0.05), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(0, 0, 0, 0.03), transparent 24%),
       linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0));
     background-attachment: fixed;
   }
@@ -221,14 +223,14 @@
     gap: 0.55rem;
     border-radius: 12px;
     padding: 0.75rem 1.4rem;
-    background: linear-gradient(135deg, #000b60 0%, #142283 100%);
+    background: linear-gradient(135deg, #000000 0%, #1A202C 100%);
     color: white;
     font-family: var(--font-sans);
     font-size: 0.9rem;
     font-weight: 700;
     letter-spacing: 0.01em;
     box-shadow:
-      0 20px 44px rgba(0, 11, 96, 0.18),
+      0 20px 44px rgba(0, 0, 0, 0.12),
       inset 0 1px 0 rgba(255, 255, 255, 0.14);
     transition:
       transform 180ms ease,
@@ -240,23 +242,23 @@
   .btn-primary:hover {
     transform: translateY(-1px);
     box-shadow:
-      0 26px 54px rgba(0, 11, 96, 0.24),
+      0 26px 54px rgba(0, 0, 0, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.16);
     filter: saturate(1.04);
   }
-
+ 
   .btn-primary:focus,
   .btn-primary:focus-visible {
     box-shadow:
-      0 0 0 4px rgba(72, 88, 171, 0.14),
-      0 26px 54px rgba(0, 11, 96, 0.24),
+      0 0 0 4px rgba(0, 0, 0, 0.1),
+      0 26px 54px rgba(0, 0, 0, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
-
+ 
   .btn-primary:disabled {
     cursor: not-allowed;
     opacity: 0.65;
     transform: none;
-    box-shadow: 0 14px 28px rgba(0, 11, 96, 0.12);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.08);
   }
 }

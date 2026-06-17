@@ -1,14 +1,9 @@
 <script lang="ts">
-  import { navigating } from '$app/state';
+  import { navigating } from '$app/stores';
   import { appConfig } from '$lib/config/appConfig';
   import { fade } from 'svelte/transition';
-  import logo from '$lib/assets/logo.png';
 
-  let isSearching = $derived(
-    navigating?.to?.url?.pathname?.startsWith('/search')
-  );
-
-  let isNavigating = $derived(!!navigating && !isSearching);
+  let isNavigating = $derived(!!$navigating);
 
   let progress = $state(0);
 
@@ -25,31 +20,47 @@
   });
 </script>
 
+<!-- Thin top progress bar always present during navigation -->
 {#if isNavigating}
-  <div 
-    class="fixed top-0 left-0 h-1 bg-brand-sky z-[100] transition-all duration-200 ease-out"
+  <div
+    class="fixed top-0 left-0 h-[2px] bg-black z-[200] transition-all duration-200 ease-out"
     style="width: {progress}%"
   ></div>
-{/if}
 
-{#if isSearching}
-  <div 
-    class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-surface/80 backdrop-blur-md"
-    transition:fade={{ duration: 200 }}
+  <!-- Full-screen splash overlay -->
+  <div
+    class="fixed inset-0 z-[199] flex flex-col items-center justify-center bg-white"
+    transition:fade={{ duration: 150 }}
   >
-    <div class="relative flex items-center justify-center">
-      <!-- Pulsing borders -->
-      <div class="absolute h-28 w-28 animate-ping rounded-full border-4 border-brand-blue opacity-20" style="animation-duration: 2s;"></div>
-      <div class="absolute h-24 w-24 animate-pulse rounded-full border-2 border-brand-sky opacity-40"></div>
-      
-      <!-- Logo -->
-      <div class="z-10 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-2xl">
-        <img src={logo} alt="Loading..." class="h-10 w-10 object-contain" />
+    <!-- Logo wordmark — matches the "Airble" style from the screenshot -->
+    <div class="flex flex-col items-center select-none">
+      <div class="flex items-baseline gap-0 leading-none" style="font-family: 'Georgia', 'Times New Roman', serif;">
+        <!-- Plane icon replaces the first letter -->
+        <svg
+          viewBox="0 0 28 28"
+          class="w-8 h-8 mb-0.5 -mr-0.5 text-black"
+          fill="currentColor"
+          style="transform: rotate(-30deg);"
+        >
+          <path d="M21 15.586L13.914 8.5 10 8.5l3.086 7.086L21 15.586zm-5.5 1l-3.086-7.086L8 9.5l5.086 7.086L15.5 16.586zM3 16.5l2.5 1 7.5-3.5-7.5-1L3 16.5z"/>
+          <path d="M22.5 14.5a8 8 0 11-16 0 8 8 0 0116 0z" fill="none"/>
+          <path d="M2 16.5L10.5 13l11 2.586-1 .914-10-2.5-7 3-.5-0.5z"/>
+        </svg>
+        <span class="text-[2.6rem] font-light tracking-tight text-black" style="font-family: 'Georgia', serif; letter-spacing: -0.01em;">
+          AirCharters
+        </span>
       </div>
+      <p class="text-[11px] font-medium tracking-[0.12em] text-gray-400 mt-1 uppercase">
+        Gets You Where You Want To Go
+      </p>
     </div>
-    
-    <p class="mt-8 font-['Inter'] text-[14px] font-semibold tracking-wide text-brand-navy animate-pulse">
-      Please be patient while we search for your flight...
-    </p>
+
+    <!-- Spinner -->
+    <div class="mt-10">
+      <svg class="animate-spin w-6 h-6 text-black" viewBox="0 0 24 24" fill="none">
+        <circle class="opacity-10" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5"/>
+        <path class="opacity-80" fill="currentColor" d="M12 2a10 10 0 0 1 10 10h-2.5A7.5 7.5 0 0 0 12 4.5V2z"/>
+      </svg>
+    </div>
   </div>
 {/if}

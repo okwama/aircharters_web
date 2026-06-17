@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://impulsepromotions.co.ke/api/air';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://157.245.142.58:5008/api';
 import { appConfig } from '$lib/config/appConfig';
 
 // Svelte 5 rune-based store for currency
@@ -13,11 +13,11 @@ export const currencyStore = {
 
   async fetchRates() {
     try {
-      const response = await fetch(`${BASE_URL}/currency/rates`);
+      const response = await fetch(`${BASE_URL}/payments/exchange-rate/usd-to-kes`);
       if (!response.ok) throw new Error('Failed to fetch rates');
       const result = await response.json();
-      if (result.status && result.rates) {
-        rates = result.rates;
+      if (result.success && result.data?.rate) {
+        rates.KES = Number(result.data.rate);
       }
     } catch (error) {
       console.error('Error fetching currency rates:', error);

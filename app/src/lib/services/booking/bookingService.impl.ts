@@ -1,7 +1,7 @@
 import { asServiceError, classifyError, extractErrorMeta, ServiceError } from './bookingService.errors';
 import type { BookingPayload } from './bookingService.types';
 
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://impulsepromotions.co.ke/api/air';
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://157.245.142.58:5008/api';
 
 function getAccessHeaders(reference: string): Record<string, string> {
   const headers: Record<string, string> = {

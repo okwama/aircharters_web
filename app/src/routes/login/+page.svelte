@@ -53,7 +53,7 @@
       <div class="space-y-5">
         <header class="space-y-1">
           <p class="text-[10px] font-bold uppercase tracking-wider text-[color:var(--color-text-body)]">Log in</p>
-          <h2 class="text-[18px] font-bold text-[color:var(--color-brand-navy)]">Access your account</h2>
+          <h2 class="text-[18px] font-bold text-black">Access your account</h2>
         </header>
 
         {#if error}

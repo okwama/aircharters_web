@@ -69,14 +69,13 @@
       </p>
       <div class="space-y-3 text-[14px]">
         <p>
-          <span class="font-medium text-brand-navy">Email:</span> support@royalair.cd
+          <span class="font-medium text-black">Email:</span> support@aircharters.aero
         </p>
         <p>
-          <span class="font-medium text-brand-navy">Phone:</span> +243 81 000 0000
+          <span class="font-medium text-black">Phone:</span> +254 700 000 000
         </p>
         <p>
-          <span class="font-medium text-brand-navy">Hours:</span> 06:00 to 22:00
-          (CAT, UTC+2), daily
+          <span class="font-medium text-black">Hours:</span> 24/7 Available, daily
         </p>
       </div>
       <a href="/contact" class="btn-primary inline-flex mt-6">Contact Support</a

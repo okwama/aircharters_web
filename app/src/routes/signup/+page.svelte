@@ -67,7 +67,7 @@
       <div class="space-y-5">
         <header class="space-y-1">
           <p class="text-[10px] font-bold uppercase tracking-wider text-[color:var(--color-text-body)]">Sign up</p>
-          <h2 class="text-[18px] font-bold text-[color:var(--color-brand-navy)]">Create your account</h2>
+          <h2 class="text-[18px] font-bold text-black">Create your account</h2>
         </header>
 
         {#if error}

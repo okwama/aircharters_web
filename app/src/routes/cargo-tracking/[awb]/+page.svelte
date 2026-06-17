@@ -245,7 +245,9 @@
               </div>
               <Input label="Email used for shipment" placeholder="name@example.com" bind:value={accessEmail} />
               <div class="flex gap-2">
-                <Input label="Code" placeholder="123456" bind:value={accessCode} class="w-1/2" />
+                <div class="w-1/2">
+                  <Input label="Code" placeholder="123456" bind:value={accessCode} />
+                </div>
                 <Button variant="secondary" class="h-[48px] w-1/2 text-[10px]" onclick={requestAccessCode} disabled={sendingCode || !accessEmail.trim()}>{sendingCode ? 'Sending...' : 'Send code'}</Button>
               </div>
               <Button variant="primary" class="w-full h-9 text-[12px]" onclick={verifyAccessCode} disabled={verifyingCode || !accessEmail.trim() || !accessCode.trim()}>{verifyingCode ? 'Verifying...' : 'Verify and unlock'}</Button>

@@ -2,41 +2,57 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { Menu, X } from 'lucide-svelte';
-  import CurrencySelector from '$lib/features/payment/CurrencySelector.svelte';
-  import logo from '$lib/assets/logo.png';
+  import { Menu, X, Bell, User, Wallet, ChevronDown } from 'lucide-svelte';
   import { authStore } from '$lib/stores/authStore.svelte';
   import { appConfig } from '$lib/config/appConfig';
   import { authService } from '$lib/services/auth/authService';
   import { accountService } from '$lib/services/account/accountService';
+  import { BASE_URL } from '$lib/services/booking/bookingService';
 
   let unreadCount = $state(0);
   let isMobileMenuOpen = $state(false);
+  let isProfileMenuOpen = $state(false);
+  let walletBalance = $state<number | null>(null);
+  let walletCurrency = $state<string>('USD');
 
-  const guestLinks = [
-    { href: '/', label: 'Book', key: 'book' },
-    { href: '/check-in', label: 'Check-in', key: 'checkin' },
-    { href: '/status', label: 'Flight status', key: 'status' },
-    { href: '/cargo', label: 'Cargo', key: 'cargo' },
-    { href: '/manage', label: 'Manage booking', key: 'manage' }
+  let openDropdown = $state<'ways_to_fly' | 'resources' | 'company' | null>(null);
+
+  const navGroups = [
+    {
+      label: 'Ways to fly',
+      key: 'ways_to_fly' as const,
+      items: [
+        { label: 'Charters', href: '/charter' },
+        { label: 'Empty legs', href: '/fleet' },
+        { label: 'Experiences', href: '/experiences' },
+        { label: 'Medical Evacuation', href: '/medical' }
+      ]
+    },
+    {
+      label: 'Resources',
+      key: 'resources' as const,
+      items: [
+        { label: 'Destinations', href: '/destinations' },
+        { label: 'Cargo', href: '/cargo' },
+        { label: 'Flight Status', href: '/status' },
+        { label: 'Check-in', href: '/check-in' }
+      ]
+    },
+    {
+      label: 'Company',
+      key: 'company' as const,
+      items: [
+        { label: 'About', href: '/our-story' },
+        { label: 'Contact', href: '/contact' },
+        { label: 'FAQs', href: '/help' },
+        { label: 'Blog', href: '/our-story' }
+      ]
+    }
   ];
-
-  const authLinks = [
-    { href: '/', label: 'Book', key: 'book' },
-    { href: '/check-in', label: 'Check-in', key: 'checkin' },
-    { href: '/status', label: 'Flight status', key: 'status' },
-    { href: '/cargo', label: 'Cargo', key: 'cargo' },
-    { href: '/account', label: 'My bookings', key: 'mytrips' }
-  ];
-
-  const links = $derived(authStore.isAuthenticated ? authLinks : guestLinks);
 
   function isActive(href: string) {
     const path = page.url.pathname;
     if (href === '/') return path === '/';
-    if (href === '/manage') return path.startsWith('/manage') || path.startsWith('/my-bookings');
-    if (href === '/account') return path.startsWith('/account') || path.startsWith('/my-bookings');
-    if (href === '/cargo') return path.startsWith('/cargo');
     return path.startsWith(href);
   }
 
@@ -53,8 +69,28 @@
     }
   }
 
+  async function loadWalletBalance() {
+    try {
+      if (!authStore.isAuthenticated) return;
+      const token = authService.getToken();
+      const response = await fetch(`${BASE_URL}/wallet/balance`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      if (result.success && result.data) {
+        walletBalance = result.data.balance;
+        walletCurrency = result.data.currency;
+      }
+    } catch (e) {
+      console.error('Failed to load wallet balance:', e);
+    }
+  }
+
   function logout() {
     authStore.logout();
+    isProfileMenuOpen = false;
     goto('/login');
   }
   
@@ -65,87 +101,162 @@
   onMount(async () => {
     await authStore.init();
     await loadUnreadCount();
+    await loadWalletBalance();
   });
 </script>
 
-<nav class="sticky top-0 z-[100] px-3 pt-3 sm:px-5 sm:pt-4">
-  <div class="glass-nav mx-auto flex h-[74px] w-full items-center justify-between rounded-[22px] px-5 sm:px-7">
-    <a href="/" class="flex items-center gap-3 text-[color:var(--color-brand-navy)]" onclick={closeMobileMenu}>
-      <img src={logo} alt={appConfig.name} class="h-10 w-auto object-contain" />
-      <span class="hidden text-[18px] font-bold tracking-[-0.03em] md:inline">{appConfig.name}</span>
+<nav class="sticky top-0 z-[100] w-full bg-white/95 border-b border-gray-100 backdrop-blur-md px-6 py-4">
+  <div class="mx-auto flex max-w-[1360px] items-center justify-between">
+    <!-- Logo -->
+    <a href="/" class="flex items-center gap-2 text-black font-extrabold text-[22px] tracking-[-0.04em]" onclick={closeMobileMenu}>
+      AirCharters
     </a>
 
-    <div class="hidden items-center gap-7 md:flex">
-      {#each links as link}
-        <a
-          href={link.href}
-          class={`relative pb-1 text-[14px] tracking-[-0.01em] ${isActive(link.href) ? 'text-[color:var(--color-brand-navy)] font-semibold' : 'text-[color:var(--color-text-body)]/80 hover:text-[color:var(--color-brand-navy)]'}`}
+    <!-- Navigation Links -->
+    <div class="hidden items-center gap-2 md:flex">
+      {#each navGroups as group}
+        <div 
+          class="relative py-2"
+          onmouseenter={() => openDropdown = group.key}
+          onmouseleave={() => openDropdown = null}
         >
-          {link.label}
-          {#if isActive(link.href)}
-            <span class="absolute inset-x-0 -bottom-1 h-[2px] rounded-full bg-[color:var(--color-brand-navy)]"></span>
+          <button
+            type="button"
+            class={`flex items-center gap-1.5 text-[15px] font-medium tracking-tight transition-all duration-150 ${
+              openDropdown === group.key 
+                ? 'bg-black text-white px-3 py-1.5 rounded-full' 
+                : 'text-gray-500 hover:text-black px-3 py-1.5'
+            }`}
+          >
+            {group.label}
+            <ChevronDown size={14} class={`transition-transform duration-200 ${openDropdown === group.key ? 'rotate-180' : ''}`} />
+          </button>
+
+          {#if openDropdown === group.key}
+            <div class="absolute left-0 mt-1 w-48 rounded-xl bg-white p-2 shadow-xl border border-gray-100 z-50">
+              <div class="flex flex-col gap-0.5">
+                {#each group.items as item}
+                  <a
+                    href={item.href}
+                    class="block px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-black hover:bg-gray-50 rounded-lg transition-colors"
+                    onclick={() => openDropdown = null}
+                  >
+                    {item.label}
+                  </a>
+                {/each}
+              </div>
+            </div>
           {/if}
-        </a>
+        </div>
       {/each}
     </div>
 
-    <div class="flex items-center gap-3 sm:gap-4">
-      <div class="hidden sm:block opacity-80 transition-opacity hover:opacity-100">
-        <CurrencySelector />
-      </div>
-
+    <!-- Actions -->
+    <div class="flex items-center gap-4">
       {#if authStore.loading}
-        <div class="h-[42px] w-[108px] rounded-[999px] bg-[color:var(--color-surface-high)]/85 animate-pulse"></div>
-      {:else if authStore.isAuthenticated}
-        <span class="hidden text-[13px] text-[color:var(--color-text-body)] sm:block">
-          Hi, {authStore.user?.first_name || 'traveler'}
-        </span>
+        <div class="h-10 w-28 rounded-md bg-gray-100 animate-pulse"></div>
+      {:else}
+        <!-- Book Now Button (Solid Black style from mockup) -->
         <a
-          href="/account"
-          class="relative inline-flex min-h-[42px] items-center justify-center rounded-[999px] bg-[color:var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white shadow-[0_18px_38px_rgba(0,11,96,0.16)] hover:-translate-y-0.5"
-          onclick={closeMobileMenu}
+          href="/booking"
+          class="hidden md:inline-flex h-[42px] items-center justify-center rounded-md bg-black px-6 text-[14px] font-bold text-white transition-all hover:bg-gray-800"
         >
-          My account
+          Book Now
+        </a>
+
+        <!-- Notification Bell -->
+        <button
+          type="button"
+          class="relative p-2 text-gray-700 hover:text-black transition-colors rounded-full hover:bg-gray-50"
+          aria-label="Notifications"
+        >
+          <Bell size={20} />
           {#if unreadCount > 0}
-            <span class="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[color:var(--color-surface-lowest)] px-1 text-[10px] font-semibold text-[color:var(--color-brand-navy)] shadow-sm">
+            <span class="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">
               {unreadCount > 99 ? '99+' : unreadCount}
             </span>
           {/if}
-        </a>
-        <button
-          type="button"
-          onclick={logout}
-          class="hidden text-[13px] font-medium text-[color:var(--color-text-body)] transition-colors hover:text-[color:var(--color-brand-navy)] sm:inline-flex"
-        >
-          Logout
         </button>
-      {:else}
-        <a
-          href="/login"
-          class="hidden text-[13px] font-medium text-[color:var(--color-text-body)] transition-colors hover:text-[color:var(--color-brand-navy)] sm:inline-flex"
-        >
-          Log in
-        </a>
-        <a
-          href="/signup"
-          class="inline-flex min-h-[42px] items-center justify-center rounded-[999px] bg-[color:var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white shadow-[0_18px_38px_rgba(0,11,96,0.16)] hover:-translate-y-0.5"
-          onclick={closeMobileMenu}
-        >
-          Sign up
-        </a>
+
+        {#if authStore.isAuthenticated}
+          <!-- User Profile Avatar -->
+          <div class="relative">
+            <button
+              type="button"
+              onclick={() => isProfileMenuOpen = !isProfileMenuOpen}
+              class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 font-bold border border-blue-100 shadow-sm focus:outline-none"
+            >
+              {#if authStore.user?.first_name}
+                {authStore.user.first_name[0].toUpperCase()}
+              {:else}
+                <User size={18} />
+              {/if}
+            </button>
+
+            <!-- Profile Dropdown (Showing Wallet Balance matching API) -->
+            {#if isProfileMenuOpen}
+              <div class="absolute right-0 mt-2 w-56 rounded-xl bg-white p-3 shadow-xl border border-gray-100 z-50">
+                <div class="px-2 py-1.5 border-b border-gray-50 mb-2">
+                  <p class="text-[12px] text-gray-400 font-medium">Signed in as</p>
+                  <p class="text-[14px] font-bold text-gray-800 truncate">{authStore.user?.email}</p>
+                </div>
+
+                <!-- Wallet Balance Display -->
+                <div class="px-2 py-2 bg-gray-50 rounded-lg mb-2 flex items-center justify-between">
+                  <div class="flex items-center gap-2 text-gray-600">
+                    <Wallet size={16} />
+                    <span class="text-[12px] font-medium">Wallet Balance</span>
+                  </div>
+                  <span class="text-[13px] font-bold text-black">
+                    {walletBalance !== null ? `${walletCurrency} ${walletBalance.toFixed(2)}` : 'Loading...'}
+                  </span>
+                </div>
+
+                <a
+                  href="/account"
+                  class="flex items-center gap-2 w-full px-2 py-2 text-[13px] font-medium text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  onclick={() => isProfileMenuOpen = false}
+                >
+                  My Bookings
+                </a>
+                <button
+                  type="button"
+                  onclick={logout}
+                  class="flex items-center gap-2 w-full text-left px-2 py-2 text-[13px] font-medium text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                >
+                  Log Out
+                </button>
+              </div>
+            {/if}
+          </div>
+        {:else}
+          <!-- Log in -->
+          <a
+            href="/login"
+            class="hidden text-[14px] font-semibold text-gray-700 hover:text-black transition-colors sm:inline-block"
+          >
+            Log in
+          </a>
+          <a
+            href="/signup"
+            class="inline-flex h-[42px] items-center justify-center rounded-md bg-black px-5 text-[14px] font-bold text-white transition-all hover:bg-gray-800"
+          >
+            Sign up
+          </a>
+        {/if}
       {/if}
 
       <!-- Mobile Menu Button -->
       <button
         type="button"
-        class="inline-flex items-center justify-center p-1 text-[color:var(--color-brand-navy)] md:hidden"
+        class="inline-flex items-center justify-center p-2 text-black md:hidden hover:bg-gray-50 rounded-lg"
         onclick={() => isMobileMenuOpen = !isMobileMenuOpen}
         aria-label="Toggle mobile menu"
       >
         {#if isMobileMenuOpen}
-          <X size={26} />
+          <X size={24} />
         {:else}
-          <Menu size={26} />
+          <Menu size={24} />
         {/if}
       </button>
     </div>
@@ -153,48 +264,51 @@
 
   <!-- Mobile Menu Dropdown -->
   {#if isMobileMenuOpen}
-    <div class="absolute inset-x-0 top-[90px] mx-3 rounded-[22px] bg-[color:var(--color-surface-lowest)] p-5 shadow-[0_24px_64px_rgba(0,11,96,0.14)] md:hidden border border-[color:var(--color-border)] z-[90]">
-      <div class="flex flex-col gap-5">
-        <div class="flex flex-col gap-4">
-          {#each links as link}
-            <a
-              href={link.href}
-              class={`text-[16px] font-semibold tracking-[-0.01em] ${isActive(link.href) ? 'text-[color:var(--color-brand-navy)]' : 'text-[color:var(--color-text-body)]'}`}
-              onclick={closeMobileMenu}
-            >
-              {link.label}
-            </a>
-          {/each}
-        </div>
+    <div class="absolute inset-x-0 top-[76px] mx-4 rounded-xl bg-white p-5 shadow-lg md:hidden border border-gray-100 z-[90]">
+      <div class="flex flex-col gap-4">
+        {#each navGroups as group}
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[12px] font-bold uppercase tracking-wider text-gray-400 px-1">{group.label}</span>
+            <div class="flex flex-col gap-1 pl-2 border-l border-gray-100">
+              {#each group.items as item}
+                <a
+                  href={item.href}
+                  class={`text-[15px] font-semibold py-1.5 transition-colors ${isActive(item.href) ? 'text-black' : 'text-gray-500 hover:text-black'}`}
+                  onclick={closeMobileMenu}
+                >
+                  {item.label}
+                </a>
+              {/each}
+            </div>
+          </div>
+        {/each}
         
-        <div class="h-[1px] w-full bg-[color:var(--color-border)]/50"></div>
-        
-        <div class="flex items-center justify-between sm:hidden">
-          <span class="text-[14px] font-medium text-[color:var(--color-text-body)]">Currency</span>
-          <CurrencySelector />
-        </div>
+        <div class="h-[1px] w-full bg-gray-100 my-2"></div>
         
         {#if !authStore.isAuthenticated}
-          <div class="h-[1px] w-full bg-[color:var(--color-border)]/50 sm:hidden"></div>
-          <div class="flex flex-col gap-3 sm:hidden">
-            <a
-              href="/login"
-              class="inline-flex min-h-[46px] w-full items-center justify-center rounded-[12px] bg-[color:var(--color-surface-low)] px-4 text-[14px] font-semibold text-[color:var(--color-brand-navy)]"
-              onclick={closeMobileMenu}
-            >
-              Log in
-            </a>
-          </div>
+          <a
+            href="/login"
+            class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-gray-50 px-4 text-[14px] font-bold text-black"
+            onclick={closeMobileMenu}
+          >
+            Log in
+          </a>
+          <a
+            href="/signup"
+            class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-black px-4 text-[14px] font-bold text-white"
+            onclick={closeMobileMenu}
+          >
+            Sign up
+          </a>
         {:else}
-          <div class="h-[1px] w-full bg-[color:var(--color-border)]/50 sm:hidden"></div>
-          <div class="flex items-center justify-between sm:hidden">
-             <span class="text-[14px] text-[color:var(--color-text-body)]">
+          <div class="flex items-center justify-between py-1">
+             <span class="text-[14px] font-bold text-gray-800">
                Hi, {authStore.user?.first_name || 'traveler'}
              </span>
              <button
                type="button"
                onclick={() => { logout(); closeMobileMenu(); }}
-               class="text-[14px] font-medium text-[color:var(--color-status-red-text)]"
+               class="text-[14px] font-semibold text-red-600"
              >
                Logout
              </button>

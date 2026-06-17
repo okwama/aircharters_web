@@ -4,7 +4,7 @@
   const sections = [
     {
       title: "1. Who We Are",
-      body: `${appConfig.name} is based in Kinshasa, Democratic Republic of the Congo (DRC), and operates travel services within the DRC and neighboring regions. This Privacy Policy explains how we collect, use, and protect personal data.`,
+      body: `${appConfig.name} is based in Nairobi, Kenya, and operates private charter, helicopter sightseeing, yacht charters, and related travel services globally. This Privacy Policy explains how we collect, use, and protect personal data.`,
     },
     {
       title: "2. Data We Collect",
@@ -40,7 +40,7 @@
     },
     {
       title: "10. Contact and Complaints",
-      body: "For privacy requests, contact privacy@royalair.cd. You may also contact our support team at support@royalair.cd.",
+      body: "For privacy requests, contact privacy@aircharters.aero. You may also contact our support team at support@aircharters.aero.",
     },
   ];
 </script>
